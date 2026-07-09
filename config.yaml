@@ -1,0 +1,51 @@
+# strategy-tester run configuration.
+# Run with:  python -m strategy_tester run          (uses this file)
+#            python -m strategy_tester run my.yaml  (or any other config)
+
+data:
+  # Dataset names = CSV filenames in data/ without the extension.
+  # List several to test every strategy on every dataset.
+  datasets: [sample_trend_daily, sample_meanrev_daily]
+  timeframe: null        # optional resample rule, e.g. "1W" or "4h"
+  start: null            # optional date filter, e.g. 2018-01-01
+  end: null
+
+# Train / out-of-sample / forward-test periods.
+# Either fractions that sum to 1 ...
+splits:
+  train: 0.6
+  oos: 0.2
+  forward: 0.2
+# ... or explicit dates (comment the fractions out and use this form):
+# splits:
+#   train:   {start: 2016-01-01}
+#   oos:     {start: 2021-06-01}
+#   forward: {start: 2023-03-01}
+
+engine:
+  initial_capital: 10000
+  fee_pct: 0.1           # percent per side
+  slippage_pct: 0.05     # percent per side
+  fill: close            # "close" (fill at signal bar close) or "next_open"
+  allow_short: true
+  max_leverage: 1.0
+
+strategies:
+  - name: buy_and_hold           # also the benchmark (see report.benchmark)
+  - name: sma_cross              # default parameters
+  - name: sma_cross              # same strategy, parameters tuned on TRAIN only
+    label: sma_cross_opt
+    optimize: true               # uses the class param_grid; objective: sharpe
+  - name: rsi_reversion
+    optimize:
+      objective: sharpe
+      grid: {period: [7, 14, 21], low: [20, 25, 30], exit: [50, 55, 60]}
+  - name: donchian_breakout
+  - name: bollinger_breakout
+
+report:
+  output_dir: reports
+  benchmark: buy_and_hold        # drawn in gray, excluded from "best" highlights
+  max_trades_shown: 200
+
+# periods_per_year: 365          # optional override for annualization

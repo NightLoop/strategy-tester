@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "strategy-tester"
+version = "0.1.0"
+description = "Multi-strategy backtesting platform with train / out-of-sample / forward-test periods and interactive HTML reports"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+fetch = ["yfinance>=0.2"]
+
+[project.scripts]
+strategy-tester = "strategy_tester.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["strategy_tester*"]
+
+[tool.setuptools.package-data]
+"strategy_tester.report" = ["assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
